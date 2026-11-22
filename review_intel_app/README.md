@@ -12,11 +12,12 @@ Built by Deepanshi Behal.
 | Tab | What owners get |
 |---|---|
 | Overview | Rating by location, monthly trend, complaint rate |
-| What guests say | Heatmap of 12 themes (food, spice, consistency, service speed, portions, staff, ambiance, catering and more), top complaints, and the actual reviews behind each theme |
-| Early warnings | Themes whose complaints jumped in the last 30 days vs the 90 days before |
+| What guests say | Heatmap of 12 themes (food, spice, consistency, service speed, portions, staff, ambiance, catering and more), top complaints, the actual reviews behind each theme, and manager triage filters for reviews needing human review (filter by flagged theme or reason) |
+| Early warnings | Themes whose complaints jumped in the last 30 days vs the 90 days before, with expandable inline review evidence showing exact triggering excerpts and matched keywords |
 | Staff shout-outs | Staff praised by name, per location |
-| Reply inbox | Editable local reply templates, or optional API drafts. Edit, approve, copy. Nothing posts automatically |
-| Export | Analyzed reviews CSV, alerts CSV, and a weekly owner summary ready to paste into email or WhatsApp |
+| Reply inbox | Editable local reply templates, or optional API drafts with theme filters and "Needs recheck only" triage. Edit, approve, copy. Nothing posts automatically |
+| Export | Analyzed reviews CSV, alerts CSV, printable HTML/TXT weekly owner summaries, 1-page pre-shift huddle sheets, and manager action reports. All downloads use private manager authentication and single-use tokens |
+| Action tracker | Plan follow-up checks, track resolution against post-action reviews, and monitor active, overdue, and completed plans via a live KPI summary strip |
 
 ## Quick start
 
@@ -289,6 +290,32 @@ Common alternatives are renamed automatically (`stars` to rating, `review` to te
 - The sample data is fully synthetic. Names, staff and text are invented.
 - Keep real guest names and private sales data out of anything public, including GitHub.
 - Replies are drafts. A person approves every reply before it is posted.
+- Public demo assets and video walkthroughs are strictly partitioned from real restaurant data and tested by automated boundary audits (`demo_data_boundary.py`).
+
+## Printable Reports & Manager Shift Tools
+
+The dashboard provides three standalone, print-ready HTML exports in addition to raw CSVs:
+
+1. **Pre-Shift Huddle Sheet (`preshift_huddle_sheet.html`)**:
+   A compact single-page printable briefing tailored for pre-shift manager lineups. Overdue action plans are elevated to the top with red priority indicators, followed by in-progress plans with assigned owners. A parallel column highlights rising complaint watchlists and names praised staff members for team recognition. Built with strict 1-page print CSS constraints (`@page { size: letter portrait; margin: 0.35in; }`, compact cards, and zero overflow).
+2. **Weekly Owner Summary (`weekly_owner_summary.html`)**:
+   A multi-location executive printout including period star ratings, location breakdowns, complaint watch lists, praised team members, urgent unreplied feedback, and active action progress. Hardened for high-volume stress testing (up to 50+ actions) using CSS pagination rules (`break-inside: avoid; page-break-inside: avoid; break-before: auto;`) to prevent mid-row table splits and broken cards across printed pages.
+3. **Manager Action Report (`manager_action_report.html` / `.txt`)**:
+   A comprehensive follow-up report comparing baseline complaint shares against post-action reviews (requiring at least 5 newer reviews before evaluating impact).
+
+All exports:
+- Are served through an authenticated, single-use token endpoint (`/dashboard/report-download/{token}`) expiring in 2 minutes.
+- Require manager re-authentication with exact dataset and location grants.
+- Never register private bytes with Streamlit public media.
+- Redact guest names, raw review passages, and reply drafts.
+
+## Manager Triage & Alert Evidence
+
+- **Inline Early Warning Evidence**: Early warning cards feature an expandable *"Recent reviews behind this alert"* section displaying exact triggering excerpts and highlighted keywords (e.g. `slow`, `cold`, `overpriced`) directly in context without navigating away.
+- **Triage Filters**:
+  - *Reviews needing manager review*: Filter flagged items by theme (price, speed, portion, etc.) or by reason (e.g., questions/rhetorical price phrasing, neutral mentions, or unclassified feedback).
+  - *Reply inbox*: Filter drafts by theme, or isolate reviews requiring human recheck after tag updates.
+- **Action Tracker KPI Strip**: Displays live status badges for `Active plans`, `Overdue`, `Completed`, and `Total plans` directly above the action table.
 
 ## Action-tracking verification
 

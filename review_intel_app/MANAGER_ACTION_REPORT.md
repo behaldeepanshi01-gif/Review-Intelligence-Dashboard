@@ -128,9 +128,9 @@ Leave uploads, corrections, histories and the private account database untouched
 ## Other dashboard exports
 
 Original upload CSVs, upload validation reports, analyzed reviews, early warnings,
-weekly owner summaries, and kept unsaved action references use the same protected
-delivery service as action reports. No ordinary download in `app.py` registers
-private bytes with Streamlit public media.
+weekly owner summaries, pre-shift huddle sheets, and kept unsaved action references
+use the same protected delivery service as action reports. No ordinary download
+in `app.py` registers private bytes with Streamlit public media.
 
 Check the privacy acknowledgment for the specific file, prepare its secure link,
 then confirm the same manager ID and password in the download page. Links last at
@@ -141,10 +141,14 @@ rechecks exact dataset and restaurant grants; filenames never confer access.
 Files already delivered cannot be recalled.
 
 Review CSVs and warning CSVs retain the dashboard filters. Weekly summaries retain
-their existing review filters and location-scoped action context. Upload exports
-preserve original bytes (including rejected rows) and require grants for every
-uploaded location in the selected target dataset. Draft references contain only
-the kept editable fields and context for their specific action.
+their existing review filters and location-scoped action context. Pre-shift huddle
+sheets prioritize overdue action plans first, format a compact 2-column shift briefing
+with rising complaint watchlists and praised staff recognition, and enforce strict
+1-page print pagination. Upload exports preserve original bytes (including rejected
+rows) and require grants for every uploaded location in the selected target dataset.
+Draft references contain only the kept editable fields and context for their specific
+action. Raw review records, guest names, and reply drafts are excluded from all
+printable reports.
 
 Exports remain ephemeral, single-process deliveries, limited to 2 MB. Select fewer
 reviews/restaurants for oversized analyzed exports; oversized originals cannot be

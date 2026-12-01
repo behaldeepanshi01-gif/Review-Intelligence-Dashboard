@@ -9,6 +9,7 @@ import importlib
 import hashlib
 import json
 import os
+from collections.abc import Mapping
 from datetime import timedelta
 
 import pandas as pd
@@ -85,6 +86,44 @@ LOCATION_SETTINGS = os.path.join(BASE_DIR, "data", "location_settings.sqlite")
 st.sidebar.title("🍛 Review Intelligence")
 st.sidebar.caption("AI review assistant for multi-location restaurants")
 
+def _bootstrap_secrets_accounts():
+    """Provision accounts from Streamlit Secrets when deployed without a local DB."""
+    if identity.configured():
+        return
+    try:
+        managers = st.secrets.get("managers")
+    except Exception:
+        return
+    if not isinstance(managers, Mapping):
+        return
+    sample_locations = None
+    for username, cfg in managers.items():
+        if not isinstance(cfg, Mapping) or not cfg.get("password"):
+            continue
+        grants = cfg.get("grants")
+        if grants is None:
+            if sample_locations is None:
+                try:
+                    sample_locations = sorted(
+                        E.load_reviews(SAMPLE)["location"].dropna().astype(str).unique().tolist()
+                    )
+                except Exception:
+                    sample_locations = []
+            grants = {D.SAMPLE_ID: sample_locations} if sample_locations else {}
+        elif isinstance(grants, Mapping):
+            grants = {str(k): list(v) for k, v in grants.items()}
+        else:
+            continue
+        try:
+            identity.set_account(
+                str(username), str(cfg["password"]), grants,
+                is_owner=bool(cfg.get("is_owner", False)),
+            )
+        except ValueError:
+            pass
+
+
+_bootstrap_secrets_accounts()
 if not authorized():
     clear_private_state()
 if not require_manager(purpose="restaurant dashboard"):

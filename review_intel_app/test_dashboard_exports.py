@@ -151,6 +151,20 @@ class ExportUiTests(unittest.TestCase):
             and "/dashboard/report-download/" in b.url
             for b in app.get("link_button")
         ))
+        # Prepared link survives background/fragment reruns until used or revoked.
+        app.run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any(
+            b.label == "Download pre-shift huddle sheet (HTML)"
+            and "/dashboard/report-download/" in b.url
+            for b in app.get("link_button")
+        ))
+        D.revoke(app.session_state["_manager_report_grant"])
+        app.run()
+        self.assertFalse(any(
+            b.label == "Download pre-shift huddle sheet (HTML)"
+            for b in app.get("link_button")
+        ))
         self.assertFalse(app.get("download_button"))
 
 

@@ -41,6 +41,18 @@ def revoke(grant):
                 del _reports[token]
 
 
+def is_active(token, grant=None):
+    """Return True while an unredeemed, unexpired token belongs to grant."""
+    if not token:
+        return False
+    with _lock:
+        _prune()
+        row = _reports.get(token)
+        if row is None:
+            return False
+        return grant is None or row["grant"] == grant
+
+
 def issue(grant, dataset, locations, text, *, acknowledged,
           filename="manager_action_report.txt", media_type="text/plain",
           revoke_existing=True):

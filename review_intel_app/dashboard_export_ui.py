@@ -22,6 +22,10 @@ def secure_export(label, content, *, dataset, locations, file_name, mime, key=No
                "single-use and expire in two minutes. Preparing another export replaces "
                "your previous link. Locking the dashboard invalidates outstanding links. "
                "Files already downloaded cannot be recalled.")
+    active = st.session_state.get("_active_secure_export")
+    if active and not report_downloads.is_active(active.get("token"), grant):
+        st.session_state.pop("_active_secure_export", None)
+        active = None
     if st.button(f"Prepare secure export: {label}", disabled=not checked,
                  key=f"export_prepare_{fingerprint}"):
         try:
@@ -31,4 +35,10 @@ def secure_export(label, content, *, dataset, locations, file_name, mime, key=No
         except (PermissionError, ValueError) as ex:
             st.warning(str(ex))
         else:
-            st.link_button(label, f"/dashboard/report-download/{token}")
+            st.session_state["_active_secure_export"] = {
+                "fingerprint": fingerprint,
+                "token": token,
+            }
+            active = st.session_state["_active_secure_export"]
+    if active and active.get("fingerprint") == fingerprint:
+        st.link_button(label, f"/dashboard/report-download/{active['token']}")
